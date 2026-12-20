@@ -1069,7 +1069,7 @@ const HANDS_DEFAULT = {};
 const GEAR = {
   dumbbells:   [5, 10, 12, 15, 20, 25],               // per hand: adjustable pair 5-25 in 5s, plus a fixed pair of 12s
   kettlebells: [15, 15, 20, 22, 22],                   // one of each listed
-  plates:      [2.5, 2.5, 5, 5, 10, 10, 25, 25, 45, 45] // on the plate-loaded cable machine
+  plates:      [2.5, 2.5, 5, 5, 10, 10, 10, 10, 25, 25] // on the plate-loaded cable machine (Nerissa, 2026-12-20)
 };
 /* How each weighted move is loaded.
    pair = a dumbbell in each hand, logged per dumbbell. single = one weight held (goblet, hips).
@@ -1084,10 +1084,18 @@ const LOAD_KIND = {
 function uniqSorted(a){ return Array.from(new Set(a)).sort(function(x,y){ return x-y; }); }
 function twins(a){ return uniqSorted(a.filter(function(w, i){ return a.indexOf(w) !== i; })); }
 /* The cable machine loads on TWO sides (Nerissa, 2026-11-21), the same plates on each, so each
-   pair in GEAR.plates gives one plate per side. Keyed by the TOTAL (both sides); the value is
-   the plates for ONE side, fewest plates first. */
+   pair in GEAR.plates gives one plate per side (four 10s = two 10s a side). Keyed by the TOTAL
+   (both sides); the value is the plates for ONE side, fewest plates first. */
+function halves(a){
+  const out = [];
+  uniqSorted(a).forEach(function(w){
+    const n = a.filter(function(x){ return x === w; }).length;
+    for (let k = 0; k < Math.floor(n / 2); k++) out.push(w);
+  });
+  return out;
+}
 const CABLE_SUMS = (function(){
-  const p = twins(GEAR.plates), best = {};
+  const p = halves(GEAR.plates), best = {};
   for (let m = 1; m < (1 << p.length); m++) {
     let sum = 0; const used = [];
     for (let i = 0; i < p.length; i++) if (m & (1 << i)) { sum += p[i]; used.push(p[i]); }
@@ -1162,13 +1170,13 @@ function loadHint(ex, w){
 
 /* Bumped on every publish, and shown at the foot of Settings, so it is possible to tell from
    the phone which build is actually running. */
-const BUILD = "mom-2026-11-21a";
+const BUILD = "mom-2026-12-20a";
 /* Bumped whenever the coaching rules change. On first open after a bump, every lift is rebuilt
    from her saved history so the new rules apply to her next workout straight away.
    2 = second "Hold" in a row moves her up; weights follow the GEAR list.
    3 = lunges by total weight with chest-hold steps; presses build to 12 reps before 20 lb;
        messages say "this time". */
-const COACH_V = 6;   // 4: plainer "Stick to X lb again" wording (2026-11-10). 5: glute bridge now 2 sets (2026-11-14). 6: two-sided cable (2026-11-21)
+const COACH_V = 7;   // 4: plainer "Stick to X lb again" wording (2026-11-10). 5: glute bridge now 2 sets (2026-11-14). 6: two-sided cable (2026-11-21). 7: four 10 lb plates, so 20 a side (2026-12-20)
 
 /* Dates follow the clock on her phone. toISOString() is UTC, which put evening workouts on
    tomorrow. */
